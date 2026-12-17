@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go On – Trainings-App für Android</title>
+<meta name="description" content="Go On: Dein Trainings-Kalender für Android. Planen, trainieren, dranbleiben. Komplett offline, kostenlos testen.">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#111622; --card:#161d2e; --line:#232c42;
+    --text:#f2f5fa; --muted:#a7b2c6;
+    --green:#22c55e; --green2:#4ade80; --purple:#a855f7; --purple2:#c084fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Kopfbereich */
+  header{position:sticky;top:0;z-index:10;background:rgba(11,14,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.5rem;letter-spacing:.5px;text-decoration:none}
+  .bars{display:flex;gap:4px;transform:skewX(-18deg)}
+  .bars span{display:block;width:9px;height:30px;border-radius:4px}
+  .bars .b1{background:var(--green)}
+  .bars .b2{background:#fff}
+  .bars .b3{background:var(--purple)}
+  .nav a.btn-small{background:var(--green);color:#06130a;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:999px}
+
+  /* Hero */
+  .hero{padding:72px 0 56px;text-align:center;background:
+    radial-gradient(700px 380px at 15% 0%,rgba(34,197,94,.18),transparent 60%),
+    radial-gradient(700px 380px at 85% 10%,rgba(168,85,247,.20),transparent 60%)}
+  .hero .bars{justify-content:center;margin-bottom:22px}
+  .hero .bars span{width:14px;height:52px;border-radius:6px}
+  h1{font-size:clamp(3rem,11vw,5.5rem);font-weight:900;letter-spacing:1px;line-height:1.02}
+  h1 .on{background:linear-gradient(90deg,var(--green2),var(--purple2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .slogan{font-size:clamp(1.15rem,4vw,1.6rem);font-weight:700;margin-top:14px}
+  .sub{color:var(--muted);max-width:620px;margin:16px auto 0;font-size:1.05rem}
+  .cta{display:inline-block;margin-top:34px;background:linear-gradient(90deg,var(--green),#16a34a);color:#06130a;
+    font-weight:900;font-size:1.15rem;text-decoration:none;padding:18px 34px;border-radius:16px;
+    box-shadow:0 12px 34px rgba(34,197,94,.35);transition:transform .15s ease}
+  .cta:hover{transform:translateY(-2px)}
+  .cta-note{color:var(--muted);font-size:.92rem;margin-top:14px}
+  .badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+  .badge{border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:.9rem;font-weight:600}
+  .badge b{color:var(--text)}
+
+  section{padding:56px 0}
+  h2{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:900;text-align:center;margin-bottom:12px}
+  .lead{color:var(--muted);text-align:center;max-width:640px;margin:0 auto 38px}
+
+  /* Handy-Mockups (gezeichnet, keine echten Screenshots) */
+  .phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .phone{width:230px;background:#05070b;border:2px solid var(--line);border-radius:34px;padding:12px;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+  .screen{background:var(--bg2);border-radius:24px;padding:16px 14px;min-height:430px;overflow:hidden}
+  .screen .mini-logo{display:flex;align-items:center;gap:7px;font-weight:900;font-size:1rem;margin-bottom:14px}
+  .screen .bars span{width:5px;height:17px;border-radius:3px}
+  .cal-head{display:flex;justify-content:space-between;font-weight:800;font-size:.9rem;margin-bottom:10px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal i{font-style:normal;font-size:.62rem;text-align:center;color:var(--muted)}
+  .cal b{font-weight:700;font-size:.72rem;text-align:center;padding:7px 0;border-radius:8px;background:#1b2338}
+  .cal b.done{background:var(--green);color:#06130a}
+  .cal b.plan{outline:2px solid var(--purple);outline-offset:-2px}
+  .cal b.today{background:#fff;color:#0b0e14}
+  .chip{display:inline-block;font-size:.7rem;font-weight:800;padding:4px 9px;border-radius:999px;margin:12px 4px 0 0}
+  .chip.g{background:rgba(34,197,94,.18);color:var(--green2)}
+  .chip.p{background:rgba(168,85,247,.18);color:var(--purple2)}
+  .row{background:#1b2338;border-radius:12px;padding:11px 12px;margin-top:10px;font-size:.82rem}
+  .row b{display:block;font-size:.9rem}
+  .row span{color:var(--muted)}
+  .bar{height:9px;background:#232c42;border-radius:99px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--purple))}
+  .big-num{font-size:2.1rem;font-weight:900;line-height:1.1}
+  .caption{text-align:center;color:var(--muted);font-size:.85rem;margin-top:16px}
+
+  /* Funktionen */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .card .icon{font-size:1.7rem;margin-bottom:12px}
+  .card h3{font-size:1.12rem;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:.96rem}
+
+  /* Schritte */
+  .steps{max-width:720px;margin:0 auto;display:grid;gap:16px}
+  .step{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .step .num{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+    font-weight:900;background:linear-gradient(135deg,var(--green),var(--purple));color:#fff}
+  .step h3{margin-bottom:4px}
+  .step p{color:var(--muted);font-size:.96rem}
+
+  .note{max-width:720px;margin:34px auto 0;background:rgba(168,85,247,.10);border:1px solid rgba(168,85,247,.45);
+    border-radius:18px;padding:22px;color:#e9ddfb}
+  .note b{color:#fff}
+
+  /* Preis */
+  .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;max-width:760px;margin:0 auto}
+  .price{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}
+  .price.pro{border-color:var(--purple)}
+  .price .amount{font-size:2.4rem;font-weight:900;margin:10px 0 2px}
+  .price .per{color:var(--muted);font-size:.92rem}
+  .price ul{list-style:none;margin-top:18px;text-align:left;color:var(--muted);display:grid;gap:9px;font-size:.96rem}
+  .price ul li::before{content:"✓ ";color:var(--green2);font-weight:900}
+  .soon{display:inline-block;background:var(--purple);color:#fff;font-weight:800;font-size:.8rem;
+    padding:4px 12px;border-radius:999px;letter-spacing:.4px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);text-align:center;font-size:.92rem}
+  footer .logo{justify-content:center;font-size:1.2rem;margin-bottom:12px;color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span>Go&nbsp;On</a>
+    <a class="btn-small" href="https://github.com/lxkas0577/go-on/releases/latest">Download</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+    <h1>Go <span class="on">On</span></h1>
+    <p class="slogan">Dranbleiben. Stärker werden.</p>
+    <p class="sub">Dein Trainings-Kalender für Android: Training planen, abhaken, Serie halten und stärker werden – komplett offline, ohne Konto, für jedes Ziel und jeden Körper.</p>
+    <a class="cta" href="https://github.com/lxkas0577/go-on/releases/latest">⬇ Go On für Android herunterladen (APK, Version 5.7)</a>
+    <p class="cta-note">Kostenlos testen · nur Android · nicht im Play Store – du lädst die App direkt hier als APK-Datei.</p>
+    <div class="badges">
+      <span class="badge"><b>120</b> Ziel-Kategorien</span>
+      <span class="badge"><b>392</b> Übungen</span>
+      <span class="badge"><b>225</b> Ausrüstungen</span>
+      <span class="badge"><b>100&nbsp;%</b> offline</span>
+      <span class="badge">Deutsch &amp; Englisch</span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>So sieht Go On aus</h2>
+    <p class="lead">Kalender, Übungen und Fortschritt – alles auf einen Blick, große Kästchen, leicht zu bedienen.</p>
+    <div class="phones">
+      <div class="phone"><div class="screen">
+        <div class="mini-logo"><span class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span>Go On</div>
+        <div class="cal-head"><span>‹ Dezember</span><span>›</span></div>
+        <div class="cal">
+          <i>Mo</i><i>Di</i><i>Mi</i><i>Do</i><i>Fr</i><i>Sa</i><i>So</i>
+          <b class="done">1</b><b>2</b><b class="done">3</b><b>4</b><b class="done">5</b><b>6</b><b>7</b>
+          <b class="done">8</b><b>9</b><b class="done">10</b><b>11</b><b class="done">12</b><b>13</b><b>14</b>
+          <b class="done">15</b><b>16</b><b class="today">17</b><b class="plan">18</b><b>19</b><b class="plan">20</b><b>21</b>
+          <b class="plan">22</b><b>23</b><b class="plan">24</b><b>25</b><b>26</b><b>27</b><b>28</b>
+        </div>
+        <span class="chip g">✓ Erledigt</span><span class="chip p">Geplant</span>
+        <div class="row"><b>Heute: Brust + Arme</b><span>Tippen zum Abhaken</span></div>
+      </div></div>
+
+      <div class="phone"><div class="screen">
+        <div class="mini-logo"><span class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span>Heute empfohlen</div>
+        <div class="row"><b>Liegestütze</b><span>Ohne Ausrüstung · Brust</span></div>
+        <div class="row"><b>Kniebeugen</b><span>Ohne Ausrüstung · Beine</span></div>
+        <div class="row"><b>Plank</b><span>Ohne Ausrüstung · Bauch</span></div>
+        <div class="row"><b>392 Übungen</b><span>Passend zu Ziel, Ausrüstung und Einschränkung</span></div>
+        <span class="chip g">Für alle Körper</span>
+      </div></div>
+
+      <div class="phone"><div class="screen">
+        <div class="mini-logo"><span class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span>Dein Fortschritt</div>
+        <div class="row"><span>Serie</span><div class="big-num">🔥 6 Tage</div></div>
+        <div class="row"><b>Level 4</b><span>XP sammeln mit jedem Training</span>
+          <div class="bar"><i style="width:65%"></i></div></div>
+        <div class="row"><b>Diese Woche</b><span>3 von 4 Trainings erledigt</span>
+          <div class="bar"><i style="width:75%"></i></div></div>
+        <span class="chip p">Erfolge &amp; Rekorde</span>
+      </div></div>
+    </div>
+    <p class="caption">Gezeichnete Vorschau der App-Oberfläche.</p>
+  </div>
+</section>
+
+<section style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Was Go On kann</h2>
+    <p class="lead">Gebaut für alle: vom Anfänger bis zum Profi, mit oder ohne Ausrüstung, mit oder ohne Einschränkung.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">🗓️</div><h3>Trainings-Kalender</h3><p>Woche oder Monat, einfach wischen zum Blättern. Erledigt zählt nur heute und früher – Zukunft ist ehrlich „Geplant“, keine geschönten Zahlen.</p></div>
+      <div class="card"><div class="icon">🎯</div><h3>120 Ziele</h3><p>Von Muskelaufbau über Laufen bis Schwimmen: Ziel suchen, Anforderungen ansehen, loslegen. International für alle Sportarten.</p></div>
+      <div class="card"><div class="icon">💪</div><h3>392 Übungen, 225 Ausrüstungen</h3><p>Die App zeigt zuerst die Übungen, die zu deinem Ziel, deiner Ausrüstung und deinem Körper passen.</p></div>
+      <div class="card"><div class="icon">♿</div><h3>Für jeden Körper</h3><p>Rollstuhl, ein Arm, ein Bein, blind oder Lesen fällt schwer: Einschränkungen freiwillig angeben, Übungen passen sich streng an. Vorlesen und Ton inklusive.</p></div>
+      <div class="card"><div class="icon">🔥</div><h3>Serie, XP &amp; Level</h3><p>Abhaken, XP sammeln, Level steigen, Erfolge freischalten. Mit Ruhetagen, Pause-Modus und Serien-Schutz statt Strafe.</p></div>
+      <div class="card"><div class="icon">📊</div><h3>Echte Statistiken</h3><p>Wochen-Rückblick, Monats-Bericht, Muskel-Balance und persönliche Rekorde – nur aus deinen echten Trainings, keine Schätzwerte.</p></div>
+      <div class="card"><div class="icon">📱</div><h3>Widgets &amp; große Schrift</h3><p>Drei Widgets für den Startbildschirm, große gut lesbare Kalender-Kästchen, Deutsch und Englisch.</p></div>
+      <div class="card"><div class="icon">🔒</div><h3>Komplett offline</h3><p>Kein Konto, keine Fotos, kein Datei-Export. Deine Daten bleiben auf deinem Handy. Die App braucht nur die Vibrations-Berechtigung.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>So installierst du Go On</h2>
+    <p class="lead">Go On gibt es noch nicht im Play Store. Du installierst die App direkt als APK-Datei – das dauert eine Minute.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><h3>APK herunterladen</h3><p>Tippe oben auf den Download-Button und lade die Datei <b>Go-On-v5.7.apk</b> auf dein Android-Handy.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>Datei öffnen</h3><p>Öffne die heruntergeladene Datei. Android warnt bei Apps außerhalb des Play Stores – das ist normal.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>„Unbekannte Apps“ erlauben</h3><p>Erlaube deinem Browser einmalig, Apps zu installieren (Einstellungen → „Unbekannte Apps installieren“ → erlauben).</p></div></div>
+      <div class="step"><div class="num">4</div><div><h3>Installieren &amp; loslegen</h3><p>Auf „Installieren“ tippen, Go On öffnen, persönliche Fragen beantworten – fertig. Updates lädst du später einfach als neue APK von dieser Seite, deine Daten bleiben erhalten.</p></div></div>
+    </div>
+    <div class="note"><b>Ehrlich gesagt:</b> Go On ist eine neue App in der Testphase, nur für Android. Es gibt noch keine Bewertungen im Play Store und keine automatischen Updates. Dafür ist sie kostenlos, offline und deine Daten gehören nur dir.</div>
+  </div>
+</section>
+
+<section style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Preis</h2>
+    <p class="lead">Kostenlos starten. Pro kommt bald – aktuell kannst du noch nichts kaufen.</p>
+    <div class="price-grid">
+      <div class="price">
+        <h3>Go On</h3>
+        <div class="amount">0 €</div>
+        <div class="per">für immer kostenlos</div>
+        <ul>
+          <li>Trainings-Kalender Woche &amp; Monat</li>
+          <li>120 Ziele, 392 Übungen</li>
+          <li>Serie, XP, Level &amp; Erfolge</li>
+          <li>Barrierefreiheit &amp; Vorlesen</li>
+          <li>Komplett offline</li>
+        </ul>
+      </div>
+      <div class="price pro">
+        <span class="soon">BALD</span>
+        <h3 style="margin-top:10px">Go On Pro</h3>
+        <div class="amount">2,99 €</div>
+        <div class="per">pro Monat, geplant</div>
+        <ul>
+          <li>Alle Berichte &amp; Statistiken</li>
+          <li>Alle Widgets</li>
+          <li>Unbegrenzte eigene Kategorien</li>
+          <li>Später: KI-Trainer</li>
+        </ul>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:40px">
+      <a class="cta" href="https://github.com/lxkas0577/go-on/releases/latest">⬇ Go On für Android herunterladen (APK, Version 5.7)</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#"><span class="bars"><span class="b1"></span><span class="b2"></span><span class="b3"></span></span>Go&nbsp;On</a>
+    <p>Dranbleiben. Stärker werden.</p>
+    <p style="margin-top:8px">Go On ist eine Trainings-App in der Testphase, nur für Android, aktuell nicht im Play Store.</p>
+  </div>
+</footer>
+
+</body>
+</html>
